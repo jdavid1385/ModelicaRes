@@ -65,7 +65,7 @@ from natu import units as U
 from natu.exponents import Exponents
 from natu.units import s as second
 from scipy.io import loadmat
-from scipy.io.matlab.mio_utils import chars_to_strings
+#from scipy.io.matlab.mio_utils import chars_to_strings
 from six import PY2
 
 #from .._display import default_display_units
@@ -105,8 +105,11 @@ if PY2:
         Strip the whitespace from the right and return it to the character set
         it was saved in.
         """
-        return [line.rstrip(' \0').encode('latin-1')
-                for line in chars_to_strings(str_arr)]
+        #return [line.rstrip(' \0').encode('latin-1')
+        #        for line in chars_to_strings(str_arr)]
+        return ["".join(word_arr).replace(" ", "")
+            for word_arr in str_arr]
+            
         # The encode part undoes scipy.io.loadmat's decoding.
 else:
     # In Python 3, literal strings are Unicode by default
@@ -118,8 +121,10 @@ else:
 
         Strip the whitespace from the right and recode it as utf-8.
         """
-        return [line.rstrip(' \0').encode('latin-1').decode('utf-8')
-                for line in chars_to_strings(str_arr)]
+        #return [line.rstrip(' \0').encode('latin-1').decode('utf-8')
+        #        for line in chars_to_strings(str_arr)]
+        return ["".join(word_arr).replace(" ", "")
+            for word_arr in str_arr]
         # Modelica encodes using utf-8 but scipy.io.loadmat decodes using
         # latin-1, thus the encode ... decode part.
 
@@ -128,7 +133,7 @@ def _apply_unit(number, unit):
     """Apply the value of a unit to a number (in place).
     """
     unit_value = nc.value(unit)
-    if unit_value <> 1.0:
+    if unit_value != 1.0:
         # Apply the unit.
         number *= unit_value
 

@@ -41,9 +41,10 @@ import sys
 from datetime import date
 from multiprocessing import Pool
 from shutil import copy, move, rmtree
-from . import read_options, read_params, write_options, write_params
-from ..simres import SimRes, SimResSequence
-from ..util import ParamDict, call, cleanpath
+#from . import read_options, read_params, write_options, write_params
+#from ..simres import SimRes, SimResSequence
+#from ..util import ParamDict, call, cleanpath
+from .. import util
 
 # OS-dependent strings
 EXE = '.exe' if os.name == 'nt' else '' # File extension for an executable
@@ -253,9 +254,9 @@ class dymola_script(object):
         """
 
         # Pre-process and store the arguments.
-        fname = cleanpath(fname)
+        fname = util.cleanpath(fname)
         self._command = command
-        working_dir = cleanpath(working_dir)
+        working_dir = util.cleanpath(working_dir)
         output_dir = os.path.dirname(fname)
         for i, result in enumerate(results):
             results[i] = result.replace('%x', EXE)
@@ -389,8 +390,8 @@ class dymola_script(object):
 
         # Write the command to run the model.
         mos.write('// Run %i\n' % simulation)
-        problem = '"%s%s"' % (model, ParamDict(params)) if model else None
-        call = '%s%s' % (command, ParamDict(opts, problem=problem))
+        problem = '"%s%s"' % (model, util.ParamDict(params)) if model else None
+        call = '%s%s' % (command, util.ParamDict(opts, problem=problem))
         mos.write('ok = %s;\n' % call)
 
         # Write commands to save the results and clear Dymola's log file.
@@ -411,7 +412,7 @@ class dymola_script(object):
         # Add an entry to the run log.
         self._log.write('\t'.join([str(simulation),
                                    command,
-                                   str(ParamDict(opts))[1:-1],
+                                   str(util.ParamDict(opts))[1:-1],
                                    problem[1:-1] if problem else ''])
                         + '\n')
         print('Run %s:  %s' % (simulation, call))
@@ -472,8 +473,8 @@ class Simulation(object):
 
         # Write a log entry.
         items = [str(self._simulation_num), str(self._interval_num),
-                 str(ParamDict(self._options))[1:-1], self._model,
-                 str(ParamDict(self._params))[1:-1]]
+                 str(util.ParamDict(self._options))[1:-1], self._model,
+                 str(util.ParamDict(self._params))[1:-1]]
         self._log.write('\t'.join(items) + '\n')
 
         # Set the parameters and options, run the model, and save the results.
@@ -629,16 +630,16 @@ class _InteractiveSimulator(object):
     - *async* (`True`): If `True`, run simulations asynchronously (in parallel).
     """
 
-    def __init__(self, output_dir='', async=True, **options):
+    def __init__(self, output_dir='', isAsync=True, **options):
         """Initialize the simulator.
 
         See the top-level class documentation.
         """
         # Prepare for asynchronous simulation.
-        self._pool = Pool() if async else None
+        self._pool = Pool() if isAsync else None
 
         # Create the results directory.
-        self._output_dir = cleanpath(output_dir)
+        self._output_dir = util.cleanpath(output_dir)
         if not os.path.isdir(self._output_dir):
             os.makedirs(self._output_dir)
 
@@ -724,7 +725,7 @@ def _RUN_DYMOSIM(model, params, options, simulation_num, interval_num, silent,
             '-w', os.path.join(output_dir, 'dslog%i.txt' % interval_num), # Log
             dsin_path, # Initial params
             os.path.join(output_dir, 'dsres%i.mat' % interval_num)] # Trajectory
-    call(args, silent)
+    util.call(args, silent)
 
 class dymosim(_InteractiveSimulator):
 
@@ -808,7 +809,7 @@ class dymosim(_InteractiveSimulator):
         See the top-level class documentation.
         """
         self._command = command
-        _InteractiveSimulator.__init__(self, output_dir, async=not debug,
+        _InteractiveSimulator.__init__(self, output_dir, isAsync=not debug,
                                        **options)
 
     def __setattr__(self, attr, value):
@@ -884,7 +885,7 @@ class dymosim(_InteractiveSimulator):
         # Create it if necessary.
         model += EXE
         if not os.path.isfile(orig_dsin_path):
-            call([EXEC_PREFIX + model, '-i', orig_dsin_name], silent=True)
+            util.call([EXEC_PREFIX + model, '-i', orig_dsin_name], silent=True)
 
         # Copy the dsin file into the results folder.
         dsin_path = os.path.join(self._output_dir, str(self._simulation_num),
@@ -926,7 +927,7 @@ class fmi(object):
         """
 
         # Pre-process and store the arguments.
-        self._output_dir = cleanpath(output_dir)
+        self._output_dir = util.cleanpath(output_dir)
         self._options = options
 
         # Dictionary for in memory results.  If the option
@@ -1086,9 +1087,9 @@ class fmi(object):
         # Add an entry to the run log.
         self._log.write('\t'.join([str(self.simulation),
                                    str(self.interval),
-                                   str(ParamDict(options))[1:-1],
+                                   str(util.ParamDict(options))[1:-1],
                                    self.fmu.get_name(),
-                                   str(ParamDict(params))[1:-1]])
+                                   str(util.ParamDict(params))[1:-1]])
                             + '\n')
 
     def run(self, model='model.fmu', params={}, **options):

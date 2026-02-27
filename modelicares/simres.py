@@ -47,7 +47,7 @@ from difflib import get_close_matches
 from functools import wraps
 from itertools import cycle
 from matplotlib import rcParams
-from matplotlib.cbook import iterable
+from numpy import iterable
 from matplotlib.pyplot import figlegend
 from natu import core as nc
 from natu import numpy as np
@@ -55,7 +55,7 @@ from natu import units as U
 from natu.core import Quantity
 from natu.util import flatten_list, multiglob
 from pandas import DataFrame
-from scipy.integrate import trapz
+from scipy.integrate import trapezoid as trapz
 from scipy.interpolate import interp1d
 from six import string_types
 
@@ -1720,7 +1720,7 @@ class SimRes(Res, dict):
         try:
             return util.CallDict(zip(self.keys(), values))
         except ValueError:
-            if attr == 'value' and len(self) <> self.n_constants:
+            if attr == 'value' and len(self) != self.n_constants:
                 raise ValueError("The variables aren't all constants.  "
                                  "Use values() instead of value.")
             raise

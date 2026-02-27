@@ -1,5 +1,5 @@
 # !/usr/bin/python # pylint: disable=I0011, C0302
-r"""Classes and functions to help plot and interpret experimental data
+"""Classes and functions to help plot and interpret experimental data
 
 **Classes:**
 
@@ -117,7 +117,7 @@ import subprocess
 import sys
 import time
 
-from collections import MutableMapping
+from collections.abc import MutableMapping
 from decimal import Decimal
 from fnmatch import fnmatchcase
 from functools import wraps
@@ -126,7 +126,7 @@ from itertools import cycle
 from math import floor
 from matplotlib import rcParams
 from matplotlib._pylab_helpers import Gcf
-from matplotlib.cbook import iterable
+from numpy import iterable
 from matplotlib.lines import Line2D
 from natu.util import flatten_list
 from six import string_types
